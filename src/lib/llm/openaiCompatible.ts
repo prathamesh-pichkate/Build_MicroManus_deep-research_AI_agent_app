@@ -40,7 +40,10 @@ export async function callOpenAiCompatible(
     })),
   });
 
-  const choice = response.choices[0];
+  const choice = response.choices?.[0];
+  if (!choice) {
+    throw new Error("The provider returned an empty response with no choices.");
+  }
   const message = choice.message;
 
   const toolCalls: ToolCall[] | null = message.tool_calls

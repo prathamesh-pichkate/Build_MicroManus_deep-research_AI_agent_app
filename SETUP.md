@@ -25,20 +25,16 @@ Estimated setup time: ~20 minutes.
 2. Paste the entire contents of [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) and click **Run**.
 3. This creates all tables (`profiles`, `payments`, `coupon_redemptions`, `llm_configs`, `threads`, `messages`, `usage_records`), RLS policies, the `consume_credit`/`grant_credits` functions, the new-user trigger, and a public `reports` storage bucket for generated PDFs.
 
-### 1b. Enable Google + GitHub OAuth
+### 1b. Enable Google OAuth
 
-Go to **Authentication → Providers**.
+Go to **Authentication → Providers → Google**.
 
-**Google:**
 1. Toggle it on. You'll need a Google OAuth Client ID/Secret — create one at [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials) → **Create Credentials → OAuth client ID → Web application**.
 2. Under **Authorized redirect URIs**, add the callback URL Supabase shows on this provider's config screen — it looks like:
    `https://<your-project-ref>.supabase.co/auth/v1/callback`
 3. Paste the resulting Client ID + Client Secret back into Supabase and Save.
 
-**GitHub:**
-1. Toggle it on. Create an OAuth App at [github.com/settings/developers](https://github.com/settings/developers) → **New OAuth App**.
-2. **Authorization callback URL**: same Supabase callback URL as above.
-3. Paste the Client ID + Client Secret into Supabase and Save.
+(The app only offers Google sign-in — GitHub was removed to keep the login flow to one button. The assignment allows either or both; Google alone satisfies "social login only".)
 
 ### 1c. Set the site URL + redirect URLs
 

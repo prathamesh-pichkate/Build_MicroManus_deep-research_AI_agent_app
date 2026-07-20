@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { MODELS, type Provider } from "@/lib/pricing";
 
 interface InitialConfig {
@@ -18,6 +19,7 @@ const PROVIDER_LABELS: Record<Provider, string> = {
 };
 
 export default function SettingsForm({ initial }: { initial: InitialConfig | null }) {
+  const router = useRouter();
   const [provider, setProvider] = useState<Provider>(
     (initial?.provider as Provider) ?? "openai"
   );
@@ -60,6 +62,7 @@ export default function SettingsForm({ initial }: { initial: InitialConfig | nul
       } else {
         setSaveMessage("Saved.");
         setApiKey("");
+        router.refresh();
       }
     } catch {
       setSaveMessage("Network error");

@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { decrypt } from "@/lib/crypto";
 import { runAgentLoop } from "@/lib/agent/loop";
 import { calculateCostUsd } from "@/lib/pricing";
+import { describeProviderError } from "@/lib/llm/errors";
 import type { AgentMessage, LLMConfig } from "@/lib/llm/types";
 
 export const runtime = "nodejs";
@@ -156,8 +157,7 @@ export async function POST(
 
         send({ type: "final", content: result.finalContent, artifacts: result.artifacts });
       } catch (err) {
-        const message =
-          err instanceof Error ? mapProviderError(err) : "The agent hit an unexpected error.";
+        const message = describeProviderError(err);
         await supabase.from("messages").insert({
           thread_id: thread.id,
           user_id: user.id,
@@ -179,17 +179,4 @@ export async function POST(
       "Cache-Control": "no-cache, no-transform",
     },
   });
-}
-
-function mapProviderError(err: Error & { status?: number }): string {
-  if (err.status === 401 || err.status === 403) {
-    return "Your API key was rejected by the provider — check settings.";
-  }
-  if (err.status === 404) {
-    return "The configured model or endpoint was not found — check settings.";
-  }
-  if (err.status === 429) {
-    return "The provider rate-limited this request. Try again shortly.";
-  }
-  return err.message || "The agent hit an unexpected error.";
 }

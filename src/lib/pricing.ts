@@ -39,14 +39,14 @@ export const MODELS: ModelInfo[] = [
     id: "claude-sonnet-4-5",
     label: "Claude Sonnet 4.5 (Anthropic)",
     provider: "anthropic",
-    defaultBaseUrl: "https://api.anthropic.com/v1",
+    defaultBaseUrl: "https://api.anthropic.com",
     pricing: { input: 3, output: 15, cachedInput: 0.3 },
   },
   {
     id: "claude-haiku-4-5",
     label: "Claude Haiku 4.5 (Anthropic)",
     provider: "anthropic",
-    defaultBaseUrl: "https://api.anthropic.com/v1",
+    defaultBaseUrl: "https://api.anthropic.com",
     pricing: { input: 1, output: 5, cachedInput: 0.1 },
   },
   {

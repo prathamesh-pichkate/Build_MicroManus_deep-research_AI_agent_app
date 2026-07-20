@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { testConnection } from "@/lib/llm/router";
+import { describeProviderError } from "@/lib/llm/errors";
 import { decrypt } from "@/lib/crypto";
 import type { Provider } from "@/lib/pricing";
 
@@ -57,24 +58,7 @@ export async function POST(request: Request) {
       .from("llm_configs")
       .update({ last_test_ok: false, last_test_at: new Date().toISOString() })
       .eq("user_id", user.id);
-    const message = extractProviderError(err);
+    const message = describeProviderError(err);
     return NextResponse.json({ ok: false, error: message }, { status: 200 });
   }
-}
-
-function extractProviderError(err: unknown): string {
-  if (err && typeof err === "object" && "status" in err) {
-    const status = (err as { status?: number }).status;
-    if (status === 401 || status === 403) {
-      return "Your API key was rejected by the provider — check settings.";
-    }
-    if (status === 404) {
-      return "The model or endpoint was not found — check the model name and base URL.";
-    }
-    if (status === 429) {
-      return "Rate limited by the provider. Try again shortly.";
-    }
-  }
-  const message = err instanceof Error ? err.message : "Connection failed";
-  return message.slice(0, 300);
 }

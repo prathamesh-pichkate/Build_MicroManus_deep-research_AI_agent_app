@@ -50,7 +50,14 @@ export async function POST(request: Request) {
   }
 
   const admin = createAdminClient();
-  const encrypted = encrypt(apiKey);
+
+  let encrypted: string;
+  try {
+    encrypted = encrypt(apiKey);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Encryption failed";
+    return NextResponse.json({ error: `Server misconfiguration: ${message}` }, { status: 500 });
+  }
 
   const { error } = await admin.from("llm_configs").upsert(
     {

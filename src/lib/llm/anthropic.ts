@@ -7,7 +7,7 @@ type AnthropicContentBlockParam =
   | Anthropic.ToolResultBlockParam;
 
 function toAnthropicMessages(messages: AgentMessage[]): {
-  system: string;
+  system: Anthropic.TextBlockParam[];
   messages: Anthropic.MessageParam[];
 } {
   const systemParts: string[] = [];
@@ -19,7 +19,7 @@ function toAnthropicMessages(messages: AgentMessage[]): {
       continue;
     }
     if (m.role === "user") {
-      out.push({ role: "user", content: m.content });
+      out.push({ role: "user", content: [{ type: "text", text: m.content }] });
       continue;
     }
     if (m.role === "assistant") {
@@ -45,7 +45,27 @@ function toAnthropicMessages(messages: AgentMessage[]): {
     }
   }
 
-  return { system: systemParts.join("\n\n"), messages: out };
+  // Prompt caching: the system prompt (and tools, which render just before it
+  // in the API's prefix order) is byte-identical on every call — both across
+  // the up-to-8 iterations of a single research loop and across later turns
+  // in the same thread. Marking it cacheable means only the first call in a
+  // thread pays full price for it; every later call reads it at ~10% cost.
+  const system: Anthropic.TextBlockParam[] =
+    systemParts.length > 0
+      ? [{ type: "text", text: systemParts.join("\n\n"), cache_control: { type: "ephemeral" } }]
+      : [];
+
+  // Also mark the last content block of the conversation so far as a second
+  // breakpoint. Within one research loop the tool-call history keeps growing
+  // turn to turn — caching up to "everything so far" lets each new iteration
+  // reuse the previous iteration's prefix instead of reprocessing it whole.
+  const lastMessage = out[out.length - 1];
+  if (lastMessage && Array.isArray(lastMessage.content) && lastMessage.content.length > 0) {
+    const blocks = lastMessage.content as AnthropicContentBlockParam[];
+    blocks[blocks.length - 1].cache_control = { type: "ephemeral" };
+  }
+
+  return { system, messages: out };
 }
 
 export async function callAnthropic(
@@ -59,7 +79,7 @@ export async function callAnthropic(
   const response = await client.messages.create({
     model: config.model,
     max_tokens: 4096,
-    system: system || undefined,
+    system: system.length > 0 ? system : undefined,
     messages: anthropicMessages,
     tools: tools.map((t) => ({
       name: t.name,
@@ -67,6 +87,10 @@ export async function callAnthropic(
       input_schema: t.parameters as Anthropic.Tool.InputSchema,
     })),
   });
+
+  if (!response.content || response.content.length === 0) {
+    throw new Error("The provider returned an empty response with no content.");
+  }
 
   let content: string | null = null;
   const toolCalls: ToolCall[] = [];
