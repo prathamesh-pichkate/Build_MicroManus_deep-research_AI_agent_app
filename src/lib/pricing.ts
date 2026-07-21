@@ -14,12 +14,12 @@ export interface ModelInfo {
   };
 }
 
-// Prices confirmed live from platform.claude.com/docs/en/about-claude/pricing
-// (fetched during this build) for the Anthropic models. OpenAI prices are
-// OpenAI's current published per-1M-token rates. Kimi/Moonshot prices are
-// approximate from platform.moonshot.ai's published international pricing —
-// verify against https://platform.moonshot.ai/docs/pricing before relying on
-// them for real billing; they only drive the demo cost dashboard here.
+// Prices and model IDs confirmed live against each provider's current docs:
+// platform.claude.com/docs/en/about-claude/pricing (Anthropic), OpenAI's
+// published per-1M-token rates, and platform.kimi.ai/docs/pricing (Kimi/
+// Moonshot — the platform rebranded from moonshot.ai to kimi.ai; the API
+// host itself, api.moonshot.ai, is unchanged). Re-verify periodically —
+// these tables only drive the demo cost dashboard here, not real billing.
 export const MODELS: ModelInfo[] = [
   {
     id: "gpt-4o",
@@ -50,11 +50,11 @@ export const MODELS: ModelInfo[] = [
     pricing: { input: 1, output: 5, cachedInput: 0.1 },
   },
   {
-    id: "kimi-k2-0905-preview",
-    label: "Kimi K2 (Moonshot)",
+    id: "kimi-k3",
+    label: "Kimi K3 (Moonshot)",
     provider: "kimi",
     defaultBaseUrl: "https://api.moonshot.ai/v1",
-    pricing: { input: 0.6, output: 2.5, cachedInput: 0.15 },
+    pricing: { input: 3.0, output: 15.0, cachedInput: 0.3 },
   },
   {
     id: "moonshot-v1-128k",
